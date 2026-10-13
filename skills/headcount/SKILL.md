@@ -1,6 +1,6 @@
 ---
 name: headcount
-description: "Use when deploying to or restarting a service that people stay connected to — game servers (Minecraft, Terraria, Rust, ARK…), voice / TTS / music Discord bots, WebSocket or chat apps, self-hosted web apps. Counts who is actually connected right now, then deploys only when it is empty, at a set time, or after announcing and draining, and verifies persistent data survived. Always use it for requests like \"deploy if nobody is on\", \"when no one is online\", \"apply it at 5pm\", \"without stopping if possible\", \"restart is OK\", 「誰もいなければ反映」「人がいない時に」「pm5:00に反映」「停止せずに反映できるなら」「再起動OK」. Not for services nobody stays connected to (static sites, Cloudflare Pages, serverless functions)."
+description: "接続中の利用者がいるサービスのデプロイ・再起動で、人数確認、適用時刻、退避、データ保持を管理する。静的サイトや通常のサーバーレス更新には使わない。"
 argument-hint: "[what to deploy and the condition, e.g. \"if nobody is on\" / \"at 22:20\" / \"restart OK\"]"
 ---
 
@@ -22,8 +22,7 @@ This skill counts **who is connected right now** before deploying, and reports �
 ## Steps
 
 ### 1. Check whether it can be applied without stopping
-If the change can go live through a config reload or hot reload (a plugin/script reload command, re-registering bot commands, `nginx -s reload`, a plain `git pull`), apply it that way. No headcount needed.
-If it cannot, state why in one line.
+プロジェクトで接続を切らずに反映できると確認されたリロード手順があれば、その手順を使い、反映結果を確かめる。`git pull` だけで稼働中の処理に反映されたとは判断しない。接続への影響が不明な操作や再起動は、以降の人数確認を行う。
 
 ### 2. Pick a counting method and run it once now
 Choose from [references/presence.md](references/presence.md). **Run it once and confirm it returns a number** — distinguish "0 people" from "the query failed".
@@ -42,8 +41,10 @@ Follow the user's wording.
 - Use the user's timezone. Check the current time with `date` before waiting.
 - If the wait may outlive the session, or the machine may sleep, propose a one-shot timer on the server (`systemd-run --on-calendar`, `at`). Do not create a permanent cron job on your own.
 - Finish preparing the commit / image / config before waiting, so nothing is left to do afterwards.
+- 停止・再起動の直前に再計測する。準備や待機の前の人数を使い回さず、人が増えていればユーザーの条件に従って待機または中断する。
 
 ### 4. Stopping with people on (only with permission)
+停止前に手順5の永続データとバックアップの確認を済ませる。
 1. Announce inside the service (game chat, a bot message), e.g. at 5 min, 1 min and 30 s: when, for how long, and what players should do — in one line.
 2. Block new entries (whitelist, maintenance mode, closing sign-ups).
 3. Remove whoever is left politely (put the expected return time in the kick reason).
