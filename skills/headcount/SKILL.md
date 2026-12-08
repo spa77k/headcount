@@ -22,7 +22,7 @@ This skill counts **who is connected right now** before deploying, and reports �
 ## Steps
 
 ### 1. Check whether it can be applied without stopping
-プロジェクトで接続を切らずに反映できると確認されたリロード手順があれば、その手順を使い、反映結果を確かめる。`git pull` だけで稼働中の処理に反映されたとは判断しない。接続への影響が不明な操作や再起動は、以降の人数確認を行う。
+If the project has a reload procedure confirmed to apply changes without dropping connections, use it and verify the result. Do not treat a `git pull` alone as applied to the running process. For a restart, or any operation whose effect on connections is unknown, continue with the headcount steps below.
 
 ### 2. Pick a counting method and run it once now
 Choose from [references/presence.md](references/presence.md). **Run it once and confirm it returns a number** — distinguish "0 people" from "the query failed".
@@ -41,10 +41,10 @@ Follow the user's wording.
 - Use the user's timezone. Check the current time with `date` before waiting.
 - If the wait may outlive the session, or the machine may sleep, propose a one-shot timer on the server (`systemd-run --on-calendar`, `at`). Do not create a permanent cron job on your own.
 - Finish preparing the commit / image / config before waiting, so nothing is left to do afterwards.
-- 停止・再起動の直前に再計測する。準備や待機の前の人数を使い回さず、人が増えていればユーザーの条件に従って待機または中断する。
+- Count again right before stopping or restarting. Do not reuse a count taken before preparing or waiting; if people have joined, wait or abort according to the user's condition.
 
 ### 4. Stopping with people on (only with permission)
-停止前に手順5の永続データとバックアップの確認を済ませる。
+Finish step 5 (persistent data and backup checks) before stopping anything.
 1. Announce inside the service (game chat, a bot message), e.g. at 5 min, 1 min and 30 s: when, for how long, and what players should do — in one line.
 2. Block new entries (whitelist, maintenance mode, closing sign-ups).
 3. Remove whoever is left politely (put the expected return time in the kick reason).

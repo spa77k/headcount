@@ -28,13 +28,13 @@ Not for services nobody stays connected to (static sites, serverless functions).
 
 ## What it does
 
-1. Applies the change without a restart when a reload is enough.
+1. If the project has a reload procedure that is confirmed not to drop connections, applies the change that way without restarting. A `git pull` alone does not count as applied.
 2. Picks a way to count connected people and runs it once to prove it works. A failed query is never read as "0".
 3. Deploys based on your wording:
    - "if nobody is on": count once, deploy only at 0
    - "when nobody is on": count in the background and deploy at 0, with a deadline
    - "at 17:00": wait, then count shortly before
-   - "restart is OK": announce → block new entries → remove players → save while running → deploy
+   - "restart is OK": check persistent data and backups → announce → block new entries → remove players → save while running → deploy
 4. Checks the service is healthy, runs the intended version, still has its data, and has entry restrictions lifted.
 5. Reports how many people were connected at the moment of deploy, and how they were counted.
 
